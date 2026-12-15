@@ -16,9 +16,15 @@ local active_bg = '#302f27' -- base01
 -- ============================================================================
 -- 1. Dominio por defecto y Optimización de Rejilla
 -- ============================================================================
--- Windows: usar WSL:Ubuntu por defecto. Linux/macOS: dominio local (nil).
+-- Windows: usar el primer dominio WSL disponible. Linux/macOS: dominio local (nil).
 if platform.is_win then
-  config.default_domain = "WSL:Ubuntu"
+  local domains = wezterm.default_wsl_domains()
+  if #domains > 0 then
+    config.default_domain = domains[1].name
+  end
+elseif platform.is_linux then
+  -- Linux: usar fish como shell por defecto (si está instalado).
+  config.default_prog = { 'fish', '-l' }
 end
 config.term = "xterm-256color"
 config.unicode_version = 14
