@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Configuración de WezTerm en Lua de un solo archivo. No es un repositorio git, no tiene CI, ni archivos de formateo (`.stylua.toml`) ni de lint (`.luacheckrc`). La única lógica externa es `utils/platform.lua`.
+Configuración de WezTerm en Lua de un solo archivo. Es un repositorio git (rama `main`, remoto `origin/main`). No tiene CI. Archivos de formateo/lint presentes (`.stylua.toml`, `.luacheckrc`) pero sin herramientas instaladas. La única lógica externa es `utils/platform.lua`.
 
 ## Estructura
 
@@ -17,8 +17,8 @@ utils/
    - `bar_bg` = `scheme.background` (`#22221b`, base00).
    - `bar_fg` = `scheme.foreground` (`#929181`, base05).
    - `active_bg` = `'#302f27'` (base01; hardcodeado porque el esquema no lo expone).
-3. WSL y rejilla: `default_domain = "WSL:Ubuntu"`, `term = "xterm-256color"`, `unicode_version = 14`.
-4. Fuente: `font_with_fallback` (`JetBrainsMono Nerd Font` Medium + `Segoe UI Emoji`), `font_size = 9.5`, `hide_tab_bar_if_only_one_tab = false`.
+3. Dominio y shell por defecto: Windows usa el primer dominio WSL de `wezterm.default_wsl_domains()`; Linux fija `default_prog = { 'fish', '-l' }`; macOS queda en el dominio local. Además `term = "xterm-256color"`, `unicode_version = 14`.
+4. Fuente: `font_with_fallback` (`JetBrainsMono Nerd Font` Medium + emoji según plataforma: `Noto Color Emoji` en Linux, `Segoe UI Emoji` en Windows/macOS), `font_size = 9`, `hide_tab_bar_if_only_one_tab = false`.
 5. Leader: `config.leader` explícito (`Ctrl + Shift + Space`, timeout 1 s).
 6. Atajos: tabla `mod` con modificadores por plataforma y `config.keys` completo (F1–F5, F11, F12, `PageUp`/`PageDown`, portapapeles, pestañas, ventanas, paneles), activaciones del leader `f/r/t/q/s/n`.
 7. `config.key_tables`: `resize_font` (timeout 2 s) y `resize_pane` (timeout 2.5 s, `until_unknown`).
@@ -36,6 +36,17 @@ utils/
 - **Colores**: no hardcodear `bar_bg`/`bar_fg`; derivarlos del esquema activo. Solo `active_bg` (base01) está hardcodeado.
 - **Código en inglés** (claves de la tabla de configuración, nombres de módulos); secciones y documentación en español.
 - **Cambios**: editar `wezterm.lua` directamente y conservar el orden de secciones; si se agrega una sección, numerarla para mantener la secuencia.
+
+## Dependencias externas del shell (fuera de este repo)
+
+En Linux, WezTerm lanza `fish -l` (`default_prog`). Fish no lee `~/.bashrc` ni `~/.profile`, así que el entorno de la shell vive en archivos externos a este repositorio. Si se modifica `default_prog` o la shell por defecto, hay que revisar:
+
+- `~/.config/fish/conf.d/path.fish`: PATH de usuario (opencode, bun, `.local/bin`, sdkman `current`) vía `fish_add_path`.
+- `~/.config/fish/conf.d/nvm.fish`: resolución dinámica de la versión de Node por defecto de nvm.
+- `~/.config/shell/env` + `~/.config/fish/conf.d/env.fish`: variables de entorno compartidas bash/fish (formato `KEY="value"`).
+- Prompt: Starship en ambos shells (`starship init fish` en `config.fish`, `starship init bash` en `.bashrc`). Tide fue eliminado.
+
+No mover estas rutas ni los archivos a `wezterm.lua`: la configuración de WezTerm solo define la terminal, no el entorno de la shell.
 
 ## Validación
 

@@ -26,45 +26,58 @@ utils/
    - `wezterm.lua`
    - `utils/platform.lua`
 
-4. **Dominio por defecto**:
-   - **Windows**: `default_domain = "WSL:Ubuntu"` (automático). Si tu WSL tiene otro nombre, ajústalo en `wezterm.lua`.
-   - **Linux / macOS**: dominio local por defecto (sin ajuste).
+4. **Dominio y shell por defecto**:
+   - **Windows**: se autodetecta el primer dominio WSL disponible (`default_wsl_domains()`).
+   - **Linux**: `default_prog = { 'fish', '-l' }` (fish como shell por defecto; requiere `fish` instalado).
+   - **macOS**: dominio local por defecto (sin ajuste).
 
-## Mejorar la apariencia de la terminal (opcional)
+## Shell y entorno (fish + Starship)
 
-Para una terminal más atractiva y funcional, se recomienda:
+En Linux, WezTerm lanza `fish -l` como programa por defecto. Como fish **no lee** `~/.bashrc` ni `~/.profile`, el PATH y las variables de entorno se declaran en archivos propios de fish, para que `opencode`, `node` (nvm), `bun`, `java`/`quarkus` (sdkman) y `starship` funcionen igual en bash y en fish:
 
-1. **Prompt `fish` con `tide`** (si usas fish shell):
-   ```bash
-   fish
-   tide configure --answers="classic,rainbow"
-   ```
+| Archivo | Shell | Propósito |
+| ------- | ----- | --------- |
+| `~/.config/fish/conf.d/path.fish` | fish | Añade al PATH `~/.opencode/bin`, `~/.bun/bin`, `~/.local/bin` y los directorios `current` de sdkman (usa `fish_add_path`, idempotente) |
+| `~/.config/fish/conf.d/nvm.fish` | fish | Resuelve dinámicamente la versión de Node por defecto de nvm leyendo `~/.nvm/alias/default` (sin versión hardcodeada) |
+| `~/.config/shell/env` | bash + fish | Variables de entorno compartidas, formato `KEY="value"` |
+| `~/.config/fish/conf.d/env.fish` | fish | Lee `~/.config/shell/env` y exporta cada variable (`set -gx`) |
+| `~/.bashrc` | bash | Carga `~/.config/shell/env` con `set -a` y ejecuta `starship init bash` |
 
-2. **Prompt `starship`** (funciona con bash, zsh, fish, nushell):
-   ```bash
-   # Instalación en Linux
-   curl -sS https://starship.rs/install.sh | sh
-   echo 'starship init fish | source' >> ~/.config/fish/config.fish
-   ```
-   Configura un preset: `starship preset nerd-font-symbols -o ~/.config/starship.toml`
+**Prompt:** Starship en ambos shells, con el mismo `~/.config/starship.toml`. En fish se inicializa dentro de `if status is-interactive` en `~/.config/fish/config.fish`; en bash, al final de `~/.bashrc`. El plugin `tide` de fisher fue eliminado (`fisher remove ilancosman/tide`) para no tener dos prompts a la vez.
 
-3. **Plugin `fisher`** para fish (gestor de plugins):
-   ```bash
-   curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source && fisher install jorgebucaran/fisher
-   fisher install patrickf1/fzf.fish
-   ```
+Instalación del prompt en una máquina nueva:
 
-4. **Iconos en el prompt**: con `JetBrainsMono Nerd Font` instalada, los iconos de `starship` y `tide` se muestran correctamente.
+```bash
+# Starship (Linux)
+curl -sS https://starship.rs/install.sh | sh
+
+# fish: añadir a ~/.config/fish/config.fish
+starship init fish | source
+
+# bash: añadir al final de ~/.bashrc
+eval "$(starship init bash)"
+```
+
+Configura un preset si lo deseas: `starship preset nerd-font-symbols -o ~/.config/starship.toml`
+
+**Plugin `fisher`** para fish (gestor de plugins, opcional):
+
+```bash
+curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source && fisher install jorgebucaran/fisher
+fisher install patrickf1/fzf.fish
+```
+
+**Iconos en el prompt**: con `JetBrainsMono Nerd Font` instalada, los iconos de `starship` se muestran correctamente.
 
 ## Configuración general
 
 | Opción | Valor |
 | ------ | ----- |
 | `color_scheme` | `Atelier Estuary (base16)` |
-| `default_domain` | `WSL:Ubuntu` |
+| `default_domain` | Windows: primer dominio WSL autodetectado. Linux: `default_prog = { 'fish', '-l' }` |
 | `term` | `xterm-256color` |
 | `unicode_version` | `14` |
-| Fuente | `JetBrainsMono Nerd Font` (Medium), tamaño `9.5`, fallback `Segoe UI Emoji` |
+| Fuente | `JetBrainsMono Nerd Font` (Medium), tamaño `9`, fallback `Noto Color Emoji` (Linux) o `Segoe UI Emoji` (Windows/macOS) |
 | `use_fancy_tab_bar` | `false` |
 | `tab_max_width` | `6` |
 | `tab_bar_at_bottom` | `false` |
@@ -224,3 +237,4 @@ Un atajo de terminal debe incluir `Shift` para que la shell nunca lo reciba: las
 3. Divide un panel con `Ctrl + Shift + D` / `E`, redimensiona con `Ctrl + Shift + Space` y luego `r` (flechas o `hjkl`), cambia el zoom con `Ctrl + Shift + Enter` y cierra el panel con `Ctrl + Shift + X`.
 4. Cambia el tamaño de fuente con `Ctrl + Shift + Space` y luego `f` (`k` / `j` / `r`).
 5. En la shell, verifica que `Ctrl + A` (inicio de línea), `Ctrl + W` (borrar palabra) y `Alt + B` / `Alt + F` (moverse entre palabras) no sean interceptados por WezTerm.
+6. En Linux, verifica que la shell es fish y que el entorno se carga: `command -v opencode node starship` debe devolver rutas (no «command not found»), y `echo $CONTEXT7_API_KEY` no debe estar vacío.
