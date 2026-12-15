@@ -239,4 +239,4 @@ Un atajo de terminal debe incluir `Shift` para que la shell nunca lo reciba: las
 3. Divide un panel con `Ctrl + Shift + D` / `E`, redimensiona con `Ctrl + Shift + Space` y luego `r` (flechas o `hjkl`), cambia el zoom con `Ctrl + Shift + Enter` y cierra el panel con `Ctrl + Shift + X`.
 4. Cambia el tamaño de fuente con `Ctrl + Shift + Space` y luego `f` (`k` / `j` / `r`).
 5. En la shell, verifica que `Ctrl + A` (inicio de línea), `Ctrl + W` (borrar palabra) y `Alt + B` / `Alt + F` (moverse entre palabras) no sean interceptados por WezTerm.
-6. En Linux, verifica que la shell es fish y que el entorno se carga: `command -v opencode node starship` debe devolver rutas (no «command not found»), y `echo $CONTEXT7_API_KEY` no debe estar vacío.
+6. En Linux, verifica que la shell es fish y que el entorno se carga: `command -v opencode node starship` debe devolver rutas (no «command not found»), y `echo $CONTEXT7_MCP_KEY` no debe estar vacío.
