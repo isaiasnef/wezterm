@@ -38,7 +38,7 @@ config.font = wezterm.font_with_fallback({
   { family = 'JetBrainsMono Nerd Font', weight = 'Medium' },
   { family = emoji_family, weight = 'Regular' }
 })
-config.font_size = 9.5
+config.font_size = 9
 config.hide_tab_bar_if_only_one_tab = false -- Muestra la barra siempre para ver tus pestañas
 
 -- ============================================================================
