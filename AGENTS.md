@@ -46,7 +46,7 @@ En Linux, WezTerm lanza `fish -l` (`default_prog`). Fish no lee `~/.bashrc` ni `
 - `~/.config/shell/env` + `~/.config/fish/conf.d/env.fish`: variables de entorno compartidas bash/fish (formato `KEY="value"`).
 - Prompt: Starship en ambos shells (`starship init fish` en `config.fish`, `starship init bash` en `.bashrc`). Tide fue eliminado.
 
-No mover estas rutas ni los archivos a `wezterm.lua`: la configuración de WezTerm solo define la terminal, no el entorno de la shell.
+No mover estas rutas ni los archivos a `wezterm.lua`: la configuración de WezTerm solo define la terminal, no el entorno de la shell. Estos archivos están versionados en el repo local `~/.dotfiles` (espejo de `$HOME`; `shell/env` con secretos reales excluido vía `.gitignore`).
 
 ## Validación
 

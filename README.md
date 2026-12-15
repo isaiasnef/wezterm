@@ -45,6 +45,8 @@ En Linux, WezTerm lanza `fish -l` como programa por defecto. Como fish **no lee*
 
 **Prompt:** Starship en ambos shells, con el mismo `~/.config/starship.toml`. En fish se inicializa dentro de `if status is-interactive` en `~/.config/fish/config.fish`; en bash, al final de `~/.bashrc`. El plugin `tide` de fisher fue eliminado (`fisher remove ilancosman/tide`) para no tener dos prompts a la vez.
 
+Todos estos archivos de shell (`.bashrc`, `conf.d/*.fish`, `starship.toml`, `config.fish` y la plantilla de variables) están versionados en el repo local `~/.dotfiles`. Las claves reales viven en `~/.config/shell/env`, excluido del repo mediante `.gitignore` (en máquinas nuevas se copia desde `env.example`).
+
 Instalación del prompt en una máquina nueva:
 
 ```bash
